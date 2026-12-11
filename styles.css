@@ -168,3 +168,36 @@ button, a { font: inherit; }
   line-height: 1.35;
   margin: 8px 0;
 }
+
+/* ===== Botón de ubicación (Google Maps) ===== */
+.map-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 11px 24px;
+  border-radius: 999px;
+  background: var(--champagne);
+  color: #fffaf6;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 16px rgba(182, 154, 123, 0.25);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.map-button:hover {
+  background: var(--rose-dark);
+  transform: translateY(-2px);
+}
+.map-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+@media (max-width: 520px) {
+  .map-button {
+    width: 100%;
+    max-width: 280px;
+  }
+}
