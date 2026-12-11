@@ -12,14 +12,29 @@ const YOUTUBE_VIDEO_ID = "xMByGGAn7dA"; // Un Pacto Con Dios - Rabito
 
 let player = null;
 let isPlaying = false;
-let pendingPlay = false; // true si el usuario pidió música antes de que el player esté listo
+let pendingPlay = false;
+let apiLoading = false;
 
-// Cargamos la API de YouTube IFrame
+function updateButtonState(playing) {
+  isPlaying = playing;
+  if (playing) {
+    musicIcon.textContent = "❚❚";
+    musicToggle.setAttribute("aria-label", "Pausar canción");
+    musicPlayer.classList.add("playing");
+  } else {
+    musicIcon.textContent = "♪";
+    musicToggle.setAttribute("aria-label", "Reproducir canción");
+    musicPlayer.classList.remove("playing");
+  }
+}
+
 function loadYouTubeAPI() {
   if (window.YT && window.YT.Player) {
     createPlayer();
     return;
   }
+  if (apiLoading) return;
+  apiLoading = true;
   const tag = document.createElement("script");
   tag.src = "https://www.youtube.com/iframe_api";
   document.body.appendChild(tag);
@@ -27,7 +42,7 @@ function loadYouTubeAPI() {
 }
 
 function createPlayer() {
-  if (player) return; // ya existe
+  if (player) return;
   player = new YT.Player("youtubeAudio", {
     height: "0",
     width: "0",
@@ -44,8 +59,6 @@ function createPlayer() {
     },
     events: {
       onReady: () => {
-        musicPlayer.classList.add("ready");
-        // Si el usuario ya había pedido música mientras cargaba, la reproducimos ahora
         if (pendingPlay) {
           pendingPlay = false;
           player.playVideo();
@@ -53,54 +66,57 @@ function createPlayer() {
       },
       onStateChange: (event) => {
         if (event.data === YT.PlayerState.PLAYING) {
-          isPlaying = true;
-          musicIcon.textContent = "❚❚";
-          musicToggle.setAttribute("aria-label", "Pausar canción");
-          musicPlayer.classList.add("playing");
-        } else {
-          isPlaying = false;
-          musicIcon.textContent = "♪";
-          musicToggle.setAttribute("aria-label", "Reproducir canción");
-          musicPlayer.classList.remove("playing");
+          updateButtonState(true);
+        } else if (
+          event.data === YT.PlayerState.PAUSED ||
+          event.data === YT.PlayerState.ENDED ||
+          event.data === YT.PlayerState.UNSTARTED ||
+          event.data === YT.PlayerState.CUED
+        ) {
+          updateButtonState(false);
         }
       }
     }
   });
 }
 
-// Función para iniciar la música (la usan tanto el botón de música como "Ver invitación")
 function startMusic() {
   if (player && player.playVideo) {
     player.playVideo();
+    // Feedback inmediato: mostramos ❚❚ aunque YouTube tarde un instante
+    updateButtonState(true);
   } else {
-    // Aún no está listo el player: lo cargamos y dejamos pendiente la reproducción
     pendingPlay = true;
     loadYouTubeAPI();
+    // Mostramos el estado "reproduciendo" en cuanto el usuario lo pidió
+    updateButtonState(true);
   }
 }
 
-// Botón flotante de música (play/pausa)
-musicToggle.addEventListener("click", () => {
-  if (!player) {
-    startMusic();
-    return;
-  }
-  if (isPlaying) {
+function pauseMusic() {
+  if (player && player.pauseVideo) {
     player.pauseVideo();
+  }
+  updateButtonState(false);
+}
+
+// Botón flotante: alterna play/pausa
+musicToggle.addEventListener("click", () => {
+  if (isPlaying) {
+    pauseMusic();
   } else {
-    player.playVideo();
+    startMusic();
   }
 });
 
-// ===== Botón "Ver invitación" =====
+// Botón "Ver invitación": activa la música
 viewButton.addEventListener("click", () => {
   invitationContent.classList.add("visible");
   invitationContent.scrollIntoView({ behavior: "smooth", block: "start" });
-  // 👇 Activamos la música automáticamente al entrar
   startMusic();
 });
 
-// Precargamos la API al hacer scroll o a los 3 segundos (sin reproducir)
+// Precarga de la API (sin reproducir)
 let apiLoaded = false;
 function lazyLoadPlayer() {
   if (apiLoaded) return;
@@ -108,9 +124,9 @@ function lazyLoadPlayer() {
   loadYouTubeAPI();
 }
 window.addEventListener("scroll", lazyLoadPlayer, { once: true, passive: true });
-setTimeout(lazyLoadPlayer, 3000);
+setTimeout(lazyLoadPlayer, 2000);
 
-// Los números están en formato internacional de WhatsApp: 57 + número colombiano.
+// Confirmación por WhatsApp
 const weddingDate = "19 de diciembre de 2026";
 const messageForSharon = `¡Hola Sharon! Quiero confirmar mi asistencia a su boda del ${weddingDate}. Mi nombre es:`;
 const messageForDavid = `¡Hola David! Quiero confirmar mi asistencia a su boda del ${weddingDate}. Mi nombre es:`;
