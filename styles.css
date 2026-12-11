@@ -88,7 +88,7 @@ button, a { font: inherit; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
-/* ===== Reproductor de música ===== */
+/* ===== Reproductor de música (botón flotante) ===== */
 .music-player {
   position: fixed;
   bottom: 22px;
@@ -98,32 +98,36 @@ button, a { font: inherit; }
   align-items: center;
   gap: 10px;
   padding: 8px 16px 8px 8px;
-  background: rgba(255, 250, 245, 0.92);
+  background: rgba(255, 250, 245, 0.95);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--rose-light);
   border-radius: 999px;
   box-shadow: 0 8px 28px rgba(146, 93, 102, 0.18);
-  transition: transform 0.2s ease;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.music-player:hover {
+  transform: translateY(-2px);
 }
 .music-toggle {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 0;
   background: var(--rose);
   color: white;
   font-size: 1rem;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s, transform 0.2s;
   flex-shrink: 0;
+  transition: background 0.2s ease;
 }
-.music-toggle:hover {
+.music-player:hover .music-toggle {
   background: var(--rose-dark);
-  transform: scale(1.05);
 }
 .music-player.playing .music-toggle {
   animation: pulseMusic 2s ease-in-out infinite;
