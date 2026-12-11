@@ -133,8 +133,8 @@ setTimeout(lazyLoadPlayer, 2000);
 
 // Confirmación por WhatsApp
 const weddingDate = "19 de diciembre de 2026";
-const messageForSharon = `¡Hola Sharon! Quiero confirmar mi asistencia a su boda del ${weddingDate}. Mi nombre es:`;
-const messageForDavid = `¡Hola David! Quiero confirmar mi asistencia a su boda del ${weddingDate}. Mi nombre es:`;
+const messageForSharon = `¡Hola Sharon! Quiero confirmar mi asistencia a su boda del ${weddingDate}.`;
+const messageForDavid = `¡Hola David! Quiero confirmar mi asistencia a su boda del ${weddingDate}.`;
 
 document.getElementById("sharonButton").href =
   `https://wa.me/573046135486?text=${encodeURIComponent(messageForSharon)}`;
