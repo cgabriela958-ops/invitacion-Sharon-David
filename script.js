@@ -4,7 +4,6 @@ const invitationContent = document.getElementById("invitationContent");
 
 // ===== Reproductor de YouTube (audio) =====
 const musicPlayer = document.getElementById("musicPlayer");
-const musicToggle = document.getElementById("musicToggle");
 const musicIcon = document.getElementById("musicIcon");
 const youtubeAudio = document.getElementById("youtubeAudio");
 
@@ -14,22 +13,25 @@ let player = null;
 let isPlaying = false;
 let pendingPlay = false;
 let apiLoading = false;
+let apiReady = false;
 
+// Actualiza el ícono y el estado visual del botón
 function updateButtonState(playing) {
   isPlaying = playing;
   if (playing) {
     musicIcon.textContent = "❚❚";
-    musicToggle.setAttribute("aria-label", "Pausar canción");
+    musicPlayer.setAttribute("aria-label", "Pausar canción");
     musicPlayer.classList.add("playing");
   } else {
     musicIcon.textContent = "♪";
-    musicToggle.setAttribute("aria-label", "Reproducir canción");
+    musicPlayer.setAttribute("aria-label", "Reproducir canción");
     musicPlayer.classList.remove("playing");
   }
 }
 
+// Carga la API de YouTube IFrame
 function loadYouTubeAPI() {
-  if (window.YT && window.YT.Player) {
+  if (apiReady && window.YT && window.YT.Player) {
     createPlayer();
     return;
   }
@@ -38,9 +40,13 @@ function loadYouTubeAPI() {
   const tag = document.createElement("script");
   tag.src = "https://www.youtube.com/iframe_api";
   document.body.appendChild(tag);
-  window.onYouTubeIframeAPIReady = createPlayer;
+  window.onYouTubeIframeAPIReady = () => {
+    apiReady = true;
+    createPlayer();
+  };
 }
 
+// Crea el reproductor oculto
 function createPlayer() {
   if (player) return;
   player = new YT.Player("youtubeAudio", {
@@ -80,19 +86,18 @@ function createPlayer() {
   });
 }
 
-function startMusic() {
+// Reproduce (o deja pendiente si el player aún no está listo)
+function playMusic() {
+  updateButtonState(true); // feedback inmediato en el ícono
   if (player && player.playVideo) {
     player.playVideo();
-    // Feedback inmediato: mostramos ❚❚ aunque YouTube tarde un instante
-    updateButtonState(true);
   } else {
     pendingPlay = true;
     loadYouTubeAPI();
-    // Mostramos el estado "reproduciendo" en cuanto el usuario lo pidió
-    updateButtonState(true);
   }
 }
 
+// Pausa
 function pauseMusic() {
   if (player && player.pauseVideo) {
     player.pauseVideo();
@@ -100,23 +105,23 @@ function pauseMusic() {
   updateButtonState(false);
 }
 
-// Botón flotante: alterna play/pausa
-musicToggle.addEventListener("click", () => {
+// Clic en el botón flotante → alterna play/pausa
+musicPlayer.addEventListener("click", () => {
   if (isPlaying) {
     pauseMusic();
   } else {
-    startMusic();
+    playMusic();
   }
 });
 
-// Botón "Ver invitación": activa la música
+// Clic en "Ver invitación" → scroll + arranca música
 viewButton.addEventListener("click", () => {
   invitationContent.classList.add("visible");
   invitationContent.scrollIntoView({ behavior: "smooth", block: "start" });
-  startMusic();
+  playMusic();
 });
 
-// Precarga de la API (sin reproducir)
+// Precarga de la API (sin reproducir) al hacer scroll o a los 2 s
 let apiLoaded = false;
 function lazyLoadPlayer() {
   if (apiLoaded) return;
