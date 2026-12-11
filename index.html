@@ -72,21 +72,19 @@
         <p class="footer-date">19 · 12 · 2026</p>
       </footer>
     </div>
-
-    <!-- Reproductor de música (flotante) -->
-    <div class="music-player" id="musicPlayer">
-      <button class="music-toggle" id="musicToggle" type="button" aria-label="Reproducir canción">
-        <span class="music-icon" id="musicIcon">♪</span>
-      </button>
-      <div class="music-info">
-        <span class="music-title">Un Pacto Con Dios</span>
-        <span class="music-artist">Rabito</span>
-      </div>
-    </div>
-
-    <!-- Contenedor invisible donde YouTube inyecta el iframe de audio -->
-    <div id="youtubeAudio" aria-hidden="true"></div>
   </main>
+
+  <!-- Botón flotante de música (SIEMPRE visible) -->
+  <button class="music-player" id="musicPlayer" type="button" aria-label="Reproducir canción">
+    <span class="music-toggle"><span class="music-icon" id="musicIcon">♪</span></span>
+    <span class="music-info">
+      <span class="music-title">Un Pacto Con Dios</span>
+      <span class="music-artist">Rabito</span>
+    </span>
+  </button>
+
+  <!-- Contenedor invisible donde YouTube inyecta el iframe -->
+  <div id="youtubeAudio" aria-hidden="true"></div>
 
   <script src="script.js"></script>
 </body>
